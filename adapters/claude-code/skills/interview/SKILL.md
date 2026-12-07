@@ -10,6 +10,8 @@ description: >-
   an idea, or hardening a work package. Accepts an optional `preset: <name>`
   argument selecting a preset question set. SKIP for lightweight one-off
   clarification — use AskUserQuestion instead.
+metadata:
+  version: 1.2.2
 ---
 
 # interview
@@ -89,8 +91,9 @@ than proceeding without it.
    `${CLAUDE_PLUGIN_ROOT}/references/interview-conduct.md`. The signal
    grammar the `output_contract` names is at
    `${CLAUDE_PLUGIN_ROOT}/references/signals-contract.md`.
-3. Run the loop: one question at a time, each with a recommended answer and a
-   confidence number, stopping on predictive confidence.
+3. Run the loop: one question at a time, each with a recommended answer
+   (unless the conduct rules withhold it) and a confidence number, stopping on
+   predictive confidence.
 4. Emit the signals the preset's `output_contract` declares. The engine writes
    no spec text and no decision record — the caller owns those.
 

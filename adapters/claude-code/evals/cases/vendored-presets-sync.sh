@@ -89,4 +89,10 @@ do
   fi
 done
 
+# -- front door defers to the conduct rules on the recommended answer ----------
+SKILL_MD="$ADAPTER_DIR/skills/interview/SKILL.md"
+[ -f "$SKILL_MD" ] && [ -s "$SKILL_MD" ] \
+  || fail "front door is missing or empty: skills/interview/SKILL.md"
+assert_file_has_fixed "$SKILL_MD" "unless the conduct rules withhold it"
+
 case_exit

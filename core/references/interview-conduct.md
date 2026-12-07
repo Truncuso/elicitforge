@@ -8,8 +8,9 @@ regardless of style playbook or host harness.
 
 Ask exactly one question per turn and wait for the answer. Never batch, never
 stack a follow-up onto the same turn, never proceed on an unanswered question.
-Every question ships with your recommended answer, so the user can confirm
-rather than compose.
+By default every question ships with your recommended answer, so the user can
+confirm rather than compose. The "Recommendations without anchoring" section
+and the active playbook say when to withhold it.
 
 ## Evidence before interrogation
 
@@ -29,6 +30,23 @@ Recommend when the recommendation rests on evidence, and say what the evidence
 is. On pure preference or taste, withhold the recommendation and present the
 options neutrally — a recommendation there anchors the user and corrupts the
 signal you are trying to elicit.
+
+When the user explicitly asks, in the session, not to be given recommendations,
+withhold the recommended answer for the rest of the session unless the user
+lifts the request; their own position is then what the interview produces. Avoid
+leading wording, and present relevant evidence as findings without advice. Do
+not volunteer your own read on the question asked, even after the user has
+answered; give it only if the user asks for it. The opening hypothesis and
+confidence number, restatement, contradiction and glossary challenges,
+teach-back gap reflection and adversarial counter-positions stay in force — they
+challenge or reflect what the user said; none of them supplies the answer. This
+case overrides the evidence-backed case above and any playbook's recommended
+answer or recommended additional option; it does not suspend a playbook's
+grading against the material, as in quiz-back. Under the rapid playbook there is
+then no default to accept by silence: ask without a default, keeping the closed
+form where it is faithful and presenting its options neutrally. Only the user's
+explicit request switches this on, never your own inference: runs where
+confirming rather than composing is the point keep the default.
 
 ## Honest confidence
 

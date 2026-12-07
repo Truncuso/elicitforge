@@ -13,7 +13,7 @@ the source tree and a vendored install).
 Interview me relentlessly about every aspect of this plan until we reach a
 shared understanding. Walk down each branch of the design tree, resolving
 dependencies between decisions one-by-one. For each question, provide your
-recommended answer.
+recommended answer unless the conduct rules withhold it.
 
 Ask the questions one at a time, waiting for feedback on each question before
 continuing.
@@ -193,7 +193,8 @@ They never fork or replace them. Closed enum — exactly five members, no others
 ### socratic (default)
 
 The baseline loop as written above. One question at a time, each with a
-recommended answer, walking the design tree depth-first and resolving
+recommended answer (unless the conduct rules withhold it), walking the design
+tree depth-first and resolving
 dependencies before dependents. Confidence number opens the session; the
 predictive-confidence test closes it. Probe want-vs-should-want whenever
 best-practice language appears; challenge the glossary and cross-reference code
