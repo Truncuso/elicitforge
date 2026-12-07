@@ -27,5 +27,3 @@ commit:f390e3812444	email	*	GitHub web-merge committer address (GitHub's own no-
 commit:f390e3812444	personal-string	*	Author display name stamped by the GitHub web merge of #3 on main; same name the LICENSE already publishes deliberately; immutable without a force push
 commit:8e18b7e64d06	email	*	GitHub web-merge committer address (GitHub's own no-reply sender) on the already-published #2 merge on main; rewriting main would need a force push
 commit:8e18b7e64d06	personal-string	*	Author display name stamped by the GitHub web merge of #2 on main; same name the LICENSE already publishes deliberately; immutable without a force push
-commit:705303525f45	email	*	Placeholder address (example.com) on a commit already pushed to the remote branch docs/readme-sync-2026-11-21; not a real address. Drop this row if that branch is deleted
-commit:705303525f45	personal-string	*	Author display name on a commit already pushed to the remote branch docs/readme-sync-2026-11-21; same name as LICENSE. Drop this row if that branch is deleted
