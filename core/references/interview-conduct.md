@@ -18,6 +18,11 @@ it yourself and state the answer as a finding — do not spend a turn of the
 user's attention on it. Interactive questions are reserved for decisions that
 cannot be resolved from available evidence.
 
+Finish the fact-finding for the current question set before asking the next
+question. If the evidence is still being gathered, do not put an independent
+question to the user in the meantime: wait for the findings, fold them in, and
+then ask only what remains undecided.
+
 ## Recommendations without anchoring
 
 Recommend when the recommendation rests on evidence, and say what the evidence
