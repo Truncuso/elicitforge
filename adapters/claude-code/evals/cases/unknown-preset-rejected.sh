@@ -22,16 +22,19 @@ assert_file_has_fixed "$SKILL" "preset with the \`style:\` its frontmatter decla
 # Style names and preset names are disjoint namespaces. A preset file named
 # after a style would make `preset: socratic` resolve to something, and the
 # halt above would stop firing on the confusion it exists to catch. The style
-# set is read from the vendored engine, never hardcoded here, and the front
-# door must name every member so a reader can recognize one.
+# set is read from the vendored engine, never hardcoded here. The front door's
+# style-name paragraph must name exactly that set, in both directions, so a
+# style added to or dropped from the engine turns this red until the front door
+# follows.
 styles="$(engine_styles "$ADAPTER_DIR/engine.md")"
 [ -n "$styles" ] || fail "no style enum could be read from the vendored engine"
 while IFS= read -r style; do
   [ -n "$style" ] || continue
   [ ! -e "$ADAPTER_DIR/presets/$style.md" ] \
     || fail "preset file named after engine style '$style' — style and preset names must stay disjoint"
-  assert_file_has_fixed "$SKILL" "\`$style\`" "front door names engine style $style"
 done <<< "$styles"
+named="$(awk '/^A style name is not a preset\./{p=1} p&&/^$/{exit} p' "$SKILL" | grep -o '`[a-z]*`' | tr -d '`')"
+assert_set_equals 'styles named in the front door style-name paragraph' "$styles" "$named"
 
 # An unknown name must in fact have nothing to resolve to.
 (

@@ -15,4 +15,6 @@ unchanged. The front door resolves it to the literal address
 
 If the caller supplies no preset name, ask for one rather than guessing; a bare
 grill session is `/grill`. If the named preset does not resolve, the front door
-halts and lists the presets it found — do not substitute a default.
+halts and lists the presets it found, each with its style — do not substitute
+another preset or a bare session, announced or not. A style name such as
+`socratic` is not a preset.
