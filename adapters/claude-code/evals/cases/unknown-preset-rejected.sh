@@ -14,7 +14,24 @@ SKILL="$ADAPTER_DIR/skills/interview/SKILL.md"
 
 assert_file_has_fixed "$SKILL" '## Unknown or missing preset' 'unknown/missing preset section'
 assert_file_has_fixed "$SKILL" '**Halt.** Do not start the interview.' 'explicit halt instruction'
-assert_file_has_fixed "$SKILL" 'Never silently fall back to a default preset' 'no-silent-fallback rule'
+assert_file_has_fixed "$SKILL" 'Never fall back — silently or with a notice — to a default preset' 'no-fallback rule, announced fallbacks included'
+assert_file_has_fixed "$SKILL" 'to a preset whose `style:` matches the requested name' 'no style-match substitution'
+assert_file_has_fixed "$SKILL" 'A style name is not a preset.' 'style-name halt rule'
+assert_file_has_fixed "$SKILL" "preset with the \`style:\` its frontmatter declares" 'halt report names each preset style'
+
+# Style names and preset names are disjoint namespaces. A preset file named
+# after a style would make `preset: socratic` resolve to something, and the
+# halt above would stop firing on the confusion it exists to catch. The style
+# set is read from the vendored engine, never hardcoded here, and the front
+# door must name every member so a reader can recognize one.
+styles="$(engine_styles "$ADAPTER_DIR/engine.md")"
+[ -n "$styles" ] || fail "no style enum could be read from the vendored engine"
+while IFS= read -r style; do
+  [ -n "$style" ] || continue
+  [ ! -e "$ADAPTER_DIR/presets/$style.md" ] \
+    || fail "preset file named after engine style '$style' — style and preset names must stay disjoint"
+  assert_file_has_fixed "$SKILL" "\`$style\`" "front door names engine style $style"
+done <<< "$styles"
 
 # An unknown name must in fact have nothing to resolve to.
 (
