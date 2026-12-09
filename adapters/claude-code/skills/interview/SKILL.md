@@ -71,12 +71,22 @@ If `${CLAUDE_PLUGIN_ROOT}/presets/<name>.md` does not exist:
 1. **Halt.** Do not start the interview.
 2. Enumerate the available presets from the resolved `presets/` directory —
    list the actual `*.md` basenames found there, not a hardcoded list.
-3. Report the unknown name and the enumerated list to the caller, and wait for
-   a corrected `preset:` argument.
+3. Report the unknown name and the enumerated list to the caller — each
+   preset with the `style:` its frontmatter declares — and wait for a
+   corrected `preset:` argument.
 
-Never silently fall back to a default preset, to a bare grill session, or to a
+A style name is not a preset. The engine's closed style enum (`engine.md`,
+Style playbooks) — `socratic`, `adversarial`, `rapid`, `teachback`,
+`divergent` — names *how* a preset runs, never a question set, so
+`preset: socratic` takes the same halt as any other unknown name. The report
+is what lets the caller choose: a preset whose `style:` fits, or `/grill` for
+a bare session in the default socratic loop.
+
+Never fall back — silently or with a notice — to a default preset, to a bare
+grill session, to a preset whose `style:` matches the requested name, or to a
 name that merely resembles the one requested. A caller who asked for a specific
-preset and got a different loop has no way to notice.
+preset and got a different loop has no way to notice, and a notice given once
+the loop is running does not hand the choice back.
 
 The same halt applies when the resolved `presets/` directory itself is missing
 or unreadable — report that the preset directory could not be resolved rather

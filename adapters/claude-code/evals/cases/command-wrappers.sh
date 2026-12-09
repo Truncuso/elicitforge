@@ -33,6 +33,11 @@ interview'
 ALL_WRAPPERS="$(printf '%s\n%s\n' "$PRESET_WRAPPERS" "$OPEN_WRAPPERS")"
 SHIPPED="$(expected_preset_set)"
 
+# /interview must not restate the narrower pre-1.2.2 rule ("do not substitute a
+# default"), which left a style-matched or announced substitution looking legal.
+assert_file_has_fixed "$COMMANDS_DIR/interview.md" 'announced or not' '/interview forbids announced substitution'
+assert_file_has_fixed "$COMMANDS_DIR/interview.md" 'is not a preset' '/interview says a style name is not a preset'
+
 assert_set_equals "command wrappers under commands/" "$ALL_WRAPPERS" \
   "$(find "$COMMANDS_DIR" -maxdepth 1 -type f -name '*.md' -printf '%f\n' 2>/dev/null | sed 's/\.md$//' | sort)"
 
