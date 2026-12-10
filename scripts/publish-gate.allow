@@ -27,3 +27,5 @@ commit:f390e3812444	email	*	GitHub web-merge committer address (GitHub's own no-
 commit:f390e3812444	personal-string	*	Author display name stamped by the GitHub web merge of #3 on main; same name the LICENSE already publishes deliberately; immutable without a force push
 commit:8e18b7e64d06	email	*	GitHub web-merge committer address (GitHub's own no-reply sender) on the already-published #2 merge on main; rewriting main would need a force push
 commit:8e18b7e64d06	personal-string	*	Author display name stamped by the GitHub web merge of #2 on main; same name the LICENSE already publishes deliberately; immutable without a force push
+commit:32ed7b57607e	email	*	GitHub web-merge committer address (GitHub's own no-reply sender) on the already-published #4 merge on main; rewriting main would need a force push
+commit:32ed7b57607e	personal-string	*	Author display name stamped by the GitHub web merge of #4 on main; same name the LICENSE already publishes deliberately; immutable without a force push
