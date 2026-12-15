@@ -11,7 +11,7 @@ description: >-
   argument selecting a preset question set. SKIP for lightweight one-off
   clarification — use AskUserQuestion instead.
 metadata:
-  version: 1.2.2
+  version: 1.2.3
 ---
 
 # interview

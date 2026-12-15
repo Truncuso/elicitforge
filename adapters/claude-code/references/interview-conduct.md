@@ -24,6 +24,13 @@ question. If the evidence is still being gathered, do not put an independent
 question to the user in the meantime: wait for the findings, fold them in, and
 then ask only what remains undecided.
 
+Every fact gets looked up before the session ends. Under whichever stop rule
+the active playbook uses, the session is not done while a fact it relies on is
+still unchecked: never close by parking facts in a "not verified" or "to check"
+list. A fact the available evidence cannot settle is a question, not an
+assumption: put it to the user, or, when the answer lives outside the room, emit
+`HANDOFF_SUGGESTION: research` for it.
+
 ## Recommendations without anchoring
 
 Recommend when the recommendation rests on evidence, and say what the evidence
