@@ -4,10 +4,12 @@ Conduct rules for any run of `core/engine.md`. The engine defines *what* to ask
 and *how* to stop; these rules define how the session is held. They bind
 regardless of style playbook or host harness.
 
-## One question at a time
+## One question, or one round, at a time
 
-Ask exactly one question per turn and wait for the answer. Never batch, never
-stack a follow-up onto the same turn, never proceed on an unanswered question.
+Ask exactly one question per turn and wait for the answer — or, when the preset
+or the caller selects `pacing: frontier`, exactly one round (engine.md
+`## Pacing`). Never stack a follow-up onto the same turn, never proceed on an
+unanswered question, and outside a frontier round never batch.
 By default every question ships with your recommended answer, so the user can
 confirm rather than compose. The "Recommendations without anchoring" section
 and the active playbook say when to withhold it.
@@ -16,7 +18,9 @@ and the active playbook say when to withhold it.
 
 If a question is answerable from code, docs, or prior session artifacts, answer
 it yourself and state the answer as a finding — do not spend a turn of the
-user's attention on it. Interactive questions are reserved for decisions that
+user's attention on it. Where the host can run isolated workers, look the fact
+up in a fresh context (a sub-agent) and fold back only the finding, so the
+lookup does not crowd the interview's own context. Interactive questions are reserved for decisions that
 cannot be resolved from available evidence.
 
 Finish the fact-finding for the current question set before asking the next
@@ -29,7 +33,8 @@ the active playbook uses, the session is not done while a fact it relies on is
 still unchecked: never close by parking facts in a "not verified" or "to check"
 list. A fact the available evidence cannot settle is a question, not an
 assumption: put it to the user, or, when the answer lives outside the room, emit
-`HANDOFF_SUGGESTION: research` for it.
+`HANDOFF_SUGGESTION: research` for it. This binds runs with someone to ask;
+unattended, the engine's `unattended:` rule governs instead.
 
 ## Recommendations without anchoring
 

@@ -15,21 +15,20 @@ shared understanding. Walk down each branch of the design tree, resolving
 dependencies between decisions one-by-one. For each question, provide your
 recommended answer unless the conduct rules withhold it.
 
-Ask the questions one at a time, waiting for feedback on each question before
-continuing.
+Ask at the active pacing (`## Pacing` below): one question at a time by default,
+or one frontier round at a time, waiting for the answers before continuing.
 
-When a branch decision cannot be resolved from code/docs, ask exactly one
-interactive question and wait for the answer before continuing.
+When a branch decision cannot be resolved from code/docs, put it to the user as
+an interactive question and wait for the answer before continuing.
 
 If a question can be answered by exploring the codebase, explore the codebase
-instead.
+instead — in a fresh context where the host offers one.
 
 </what-to-do>
 
 ## Interview technique
 
-These patterns make the one-question-at-a-time loop sharp instead of
-meandering.
+These patterns make the loop sharp instead of meandering, at either pacing.
 
 ### Open with a confidence number
 
@@ -184,6 +183,33 @@ its own return value), degrade-to-assumptions — record the lowest-risk
 assumption inline with rationale, continue, and emit `HANDOFF_SUGGESTION:
 user-judgment`.
 
+## Pacing
+
+A preset selects how many questions go out per turn with its optional
+`pacing:` field; a caller may override it. The enum is closed: `pacing: one`
+(the default when the field is absent) and `pacing: frontier`. Pacing changes
+the shape of a turn, never the techniques, the stop rules or the conduct rules,
+and every style runs under either.
+
+- **`pacing: one`** — ask exactly one question per turn and wait for the answer.
+- **`pacing: frontier`** — work the design tree in rounds. The frontier is every
+  question whose prerequisites are already settled: what you can ask now without
+  guessing at answers you have not heard. Ask the whole frontier in one round,
+  numbered, each question with its recommended answer (unless the conduct rules
+  withhold it) and worded so "yes" accepts that answer. A question whose answer
+  depends on another question still open in this round belongs to a later round.
+  When the answers come back, recompute the frontier: settled decisions push it
+  outward and unblock the questions that waited on them. A host may cap the size
+  of a round; the questions over the cap carry into the next round, ahead of the
+  newly unblocked ones.
+
+Under frontier pacing a playbook's "one question at a time" reads "one round at
+a time": teachback puts an explain-back (or, in the quiz-back direction, a recall
+question) for every part whose prerequisite parts are settled into one numbered
+round and reflects or grades each item on its own; divergent asks along every
+open axis in one round while diverging and walks the groups in rounds while
+converging.
+
 ## Style playbooks
 
 Styles are engine playbooks: they select *how* the techniques above are applied.
@@ -192,8 +218,8 @@ They never fork or replace them. Closed enum — exactly five members, no others
 
 ### socratic (default)
 
-The baseline loop as written above. One question at a time, each with a
-recommended answer (unless the conduct rules withhold it), walking the design
+The baseline loop as written above. One question (or, under `pacing: frontier`,
+one round) at a time, each with a recommended answer (unless the conduct rules withhold it), walking the design
 tree depth-first and resolving
 dependencies before dependents. Confidence number opens the session; the
 predictive-confidence test closes it. Probe want-vs-should-want whenever
@@ -248,15 +274,16 @@ that part, and ask again. Stop rule: `### Stop at a closed gap register`.
 The no-grading invariant binds the teach-back direction: it never tests and
 never scores the learner, and a register entry is a defect in the explanation,
 never a mark against the person. Grading belongs to the quiz-back direction
-alone. Both directions keep the one-question-per-turn shape — never batch,
-never stack a follow-up onto the same turn.
+alone. Both directions keep the active pacing (`## Pacing`) — one question per
+turn by default, one numbered round under frontier — and never stack a follow-up
+onto an item in the same turn.
 
 ### divergent
 
 Same loop, widened before it is narrowed. Everywhere else each question drives
 toward one resolved answer; here a question is a generator first and a decision
 second, and the session runs in two named phases with an explicit switch
-between them. Both phases keep the one-question-per-turn shape.
+between them. Both phases keep the active pacing (`## Pacing`).
 
 **Divergence phase** — quantity before quality. Ask for options, not decisions,
 and treat the first answer as one sample rather than as the answer: *"what else
@@ -271,7 +298,7 @@ Stop rule: `### Stop at a saturated option space`.
 
 **Convergence phase** — announce the switch, then narrow. State plainly that
 generation is closed, group the options under the axes named during divergence,
-and walk the groups one question at a time under the ordinary socratic conduct:
+and walk the groups at the active pacing under the ordinary socratic conduct:
 recommended answer, dependencies before dependents. Judgment belongs here and
 only here, and the criteria being selected on are themselves elicited rather
 than assumed. An option that loses is recorded as rejected *with its reason*,

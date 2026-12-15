@@ -30,7 +30,10 @@ for phrase in \
   'whichever stop rule the active playbook uses' \
   'not done while a fact it relies on is still unchecked' \
   'never close by parking facts in a "not verified" or "to check" list' \
-  'HANDOFF_SUGGESTION: research'
+  'HANDOFF_SUGGESTION: research' \
+  'A fact the available evidence cannot settle is a question, not an assumption' \
+  "unattended, the engine's \`unattended:\` rule governs instead" \
+  'look the fact up in a fresh context'
 do
   grep -qF -- "$phrase" <<< "$section" || fail "missing in Evidence before interrogation: $phrase"
 done

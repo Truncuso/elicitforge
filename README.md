@@ -1,8 +1,9 @@
 # elicitforge
 
-A harness-agnostic **interview engine**: a one-question-at-a-time elicitation
-loop that pressure-tests plans, specs, and ideas, and emits structured output
-signals a caller can act on.
+A harness-agnostic **interview engine**: an elicitation loop — one question at
+a time, or one frontier round at a time (`pacing: frontier`) — that
+pressure-tests plans, specs, and ideas, and emits structured output signals a
+caller can act on.
 
 ## Layout
 

@@ -1,11 +1,14 @@
 #!/usr/bin/env bash
 # Validates one or more preset files against the preset schema declared by
-# spec.md's Interface Contract: frontmatter carrying exactly four fields —
+# spec.md's Interface Contract: frontmatter carrying exactly four required fields —
 #   style:           closed enum socratic|adversarial|divergent|teachback|rapid
 #   fidelity:        closed enum low|mid|high
 #   framing:         prose carrying purpose (learning / shareable-build /
 #                    research / knowledge-work) — non-empty, not an enum
 #   output_contract: which signals + required artifact sections — non-empty
+# and one optional field —
+#   pacing:          closed enum one|frontier; absent reads as `one` (engine.md
+#                    `## Pacing`). Present but empty, or outside the enum, fails.
 #
 # Presets are declarative config, never engine forks: any other frontmatter
 # key is a violation, in particular `stop_rule_override` (a different stop
@@ -16,6 +19,7 @@
 #   check-preset-schema.sh <preset.md> [<preset.md> ...]
 #   check-preset-schema.sh --self-test
 #   check-preset-schema.sh --print-style-enum      one style per line
+#   check-preset-schema.sh --print-pacing-enum     one pacing per line
 #   check-preset-schema.sh --print-fields <file>   normalized key<TAB>value lines
 #
 # `--print-style-enum` exists so a caller can assert the checker's enum against
@@ -30,7 +34,8 @@ set -uo pipefail
 
 STYLE_ENUM="socratic adversarial divergent teachback rapid"
 FIDELITY_ENUM="low mid high"
-ALLOWED_KEYS="style fidelity framing output_contract"
+PACING_ENUM="one frontier"
+ALLOWED_KEYS="style fidelity framing output_contract pacing"
 
 # Scratch dir for --self-test. Script-scoped, not a function local, because the
 # EXIT/INT/TERM traps that clean it up outlive the function frame.
@@ -40,6 +45,7 @@ usage() {
   printf 'usage: check-preset-schema.sh <preset.md> [<preset.md> ...]\n' >&2
   printf '       check-preset-schema.sh --self-test\n' >&2
   printf '       check-preset-schema.sh --print-style-enum\n' >&2
+  printf '       check-preset-schema.sh --print-pacing-enum\n' >&2
   printf '       check-preset-schema.sh --print-fields <preset.md>\n' >&2
 }
 
@@ -142,7 +148,7 @@ print_fields() {
 # Returns 0 if the file validates, 1 otherwise.
 validate_preset() {
   local file="$1" violations=0
-  local style="" fidelity="" framing="" output_contract="" saw_keys="" tag key val
+  local style="" fidelity="" framing="" output_contract="" pacing="" saw_keys="" tag key val
 
   if [ ! -f "$file" ]; then
     printf '    %s: file not found\n' "$file" >&2
@@ -181,6 +187,7 @@ validate_preset() {
       fidelity) fidelity="$val" ;;
       framing) framing="$val" ;;
       output_contract) output_contract="$val" ;;
+      pacing) pacing="$val" ;;
     esac
   done <<< "$fm"
 
@@ -209,6 +216,14 @@ validate_preset() {
 
   if [ -z "$output_contract" ]; then
     printf '    %s: missing required field output_contract\n' "$file" >&2
+    violations=$((violations + 1))
+  fi
+
+  # Optional, but a present key must carry an enum member: an empty value is not
+  # "absent", it is a field that says nothing.
+  if in_list pacing "$saw_keys" && ! in_list "$pacing" "$PACING_ENUM"; then
+    printf '    %s: pacing %s is not a member of the closed enum (%s)\n' \
+      "$file" "${pacing:-<empty>}" "$PACING_ENUM" >&2
     violations=$((violations + 1))
   fi
 
@@ -266,6 +281,25 @@ EOF
     'framing: Trailing whitespace is not part of a scalar value.  ' \
     'output_contract: Emits RESOLVED_TERM signals only. ' \
     '---' > "$tmp/good-trailing-space.md"
+
+  cat > "$tmp/good-pacing-frontier.md" <<'EOF'
+---
+style: socratic
+fidelity: mid
+framing: Ask every question whose prerequisites are settled in one round.
+output_contract: Emits RESOLVED_TERM signals only.
+pacing: frontier
+---
+EOF
+  cat > "$tmp/good-pacing-one.md" <<'EOF'
+---
+style: teachback
+fidelity: mid
+framing: Spells out the default pacing explicitly.
+output_contract: Emits RESOLVED_TERM signals only.
+pacing: one
+---
+EOF
 
   # Bad fixtures: one violation each, isolated so each required field and
   # each rejection rule is exercised independently.
@@ -411,14 +445,33 @@ output_contract: Emits nothing in particular.
 ---
 EOF
 
+  cat > "$tmp/bad-unknown-pacing.md" <<'EOF'
+---
+style: socratic
+fidelity: mid
+framing: Pacing names a value outside the closed enum.
+output_contract: Emits nothing in particular.
+pacing: batch
+---
+EOF
+  cat > "$tmp/bad-empty-pacing.md" <<'EOF'
+---
+style: socratic
+fidelity: mid
+framing: Pacing key present with an empty value.
+output_contract: Emits nothing in particular.
+pacing: ""
+---
+EOF
+
   local good_files="good-socratic good-adversarial good-rapid \
-good-normalized-values good-trailing-space"
+good-normalized-values good-trailing-space good-pacing-frontier good-pacing-one"
   local bad_files="bad-missing-style bad-unknown-style bad-missing-fidelity \
 bad-unknown-fidelity bad-missing-framing bad-missing-output-contract \
 bad-stop-rule-override bad-purpose-field bad-no-frontmatter \
 bad-indented-override bad-tabbed-override bad-hyphen-key bad-block-scalar \
 bad-unterminated bad-quoted-empty-framing bad-blank-framing \
-bad-duplicate-style"
+bad-duplicate-style bad-unknown-pacing bad-empty-pacing"
 
   local mismatches=0 name
 
@@ -461,6 +514,11 @@ fi
 
 if [ "$1" = "--print-style-enum" ]; then
   printf '%s\n' $STYLE_ENUM
+  exit 0
+fi
+
+if [ "$1" = "--print-pacing-enum" ]; then
+  printf '%s\n' $PACING_ENUM
   exit 0
 fi
 

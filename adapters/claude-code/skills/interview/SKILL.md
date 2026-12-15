@@ -1,17 +1,18 @@
 ---
 name: interview
 description: >-
-  One-question-at-a-time interview engine that pressure-tests plans, specs, and
-  ideas and emits structured signals (RESOLVED_TERM, ADR_CANDIDATE,
+  Interview engine (one question, or one frontier round, at a time) that
+  pressure-tests plans, specs, and ideas and emits structured signals (RESOLVED_TERM, ADR_CANDIDATE,
   HANDOFF_SUGGESTION). Use when the user says "grill me", "interview me",
   "stress-test this plan", "pressure-test this spec", "clarify what I actually
   want", "ask me questions about this", or when an orchestrator needs an
   interactive clarification/elicitation loop before drafting a spec, capturing
   an idea, or hardening a work package. Accepts an optional `preset: <name>`
-  argument selecting a preset question set. SKIP for lightweight one-off
+  argument selecting a preset question set and an optional `pacing: one |
+  frontier` override. SKIP for lightweight one-off
   clarification — use AskUserQuestion instead.
 metadata:
-  version: 1.2.3
+  version: 1.3.0
 ---
 
 # interview
@@ -28,13 +29,23 @@ them.
 
 ```
 preset: <name>
+pacing: one | frontier
 ```
 
 `<name>` is a bare preset name — no path, no `.md` extension, no directory
 prefix. Example: `preset: spec-grill`.
 
-The argument is optional. Invoked with no `preset:`, this skill runs a **bare
+Both arguments are optional. Invoked with no `preset:`, this skill runs a **bare
 grill session**: the default socratic loop, no preset question set loaded.
+
+`pacing:` overrides the preset's own `pacing:` field (`engine.md`, Pacing):
+`one` asks one question per turn, `frontier` asks one round per turn of every
+question whose prerequisites are settled. A call with no preset and no
+`pacing:` runs at `pacing: one`, so a skill that delegates here without a
+preset keeps one question per turn; `/grill` passes
+`pacing: frontier`. An unknown `pacing:` value takes the same halt as an
+unknown preset: report the closed enum (`one`, `frontier`) and wait for a
+corrected argument.
 
 ## Resolution
 
@@ -96,20 +107,30 @@ than proceeding without it.
 
 1. Resolve the preset (or note that none was requested).
 2. Read the preset's frontmatter — `style`, `fidelity`, `framing`,
-   `output_contract` — the engine at `${CLAUDE_PLUGIN_ROOT}/engine.md`, and
+   `output_contract`, and the optional `pacing` — the engine at `${CLAUDE_PLUGIN_ROOT}/engine.md`, and
    the session conduct rules at
    `${CLAUDE_PLUGIN_ROOT}/references/interview-conduct.md`. The signal
    grammar the `output_contract` names is at
    `${CLAUDE_PLUGIN_ROOT}/references/signals-contract.md`.
-3. Run the loop: one question at a time, each with a recommended answer
-   (unless the conduct rules withhold it) and a confidence number, stopping on
-   predictive confidence.
-4. Emit the signals the preset's `output_contract` declares. The engine writes
+3. Run the loop at the effective pacing — the caller's `pacing:`, else the
+   preset's, else `one` — each question with a recommended answer
+   (unless the conduct rules withhold it), a confidence number opening the
+   session, and the stop rule the playbook names. Ask through `AskUserQuestion`: under
+   `pacing: one` one question per call; under `pacing: frontier` one round,
+   one entry per question, the recommended answer as the first option marked
+   "(Recommended)" unless withheld — at most 4 questions per
+   `AskUserQuestion` call, the tool's limit. Frontier questions over that
+   cap carry into the next round, ahead of the newly unblocked ones.
+4. Look facts up with the Agent tool — a fresh-context sub-agent (`Explore`
+   for code and docs) — and fold back only its finding. Never put a question
+   of fact to the user; a fact no lookup settles becomes a question or a
+   `HANDOFF_SUGGESTION: research` signal (conduct rules).
+5. Emit the signals the preset's `output_contract` declares. The engine writes
    no spec text and no decision record — the caller owns those.
 
 ## Commands
 
 | Command | Behavior |
 |---|---|
-| `/grill` | This front door with **no** preset argument — a bare grill session. |
+| `/grill` | This front door with **no** preset argument and `pacing: frontier` — a bare grill session in frontier rounds. |
 | `/interview` | This front door with a caller-supplied `preset: <name>`. |

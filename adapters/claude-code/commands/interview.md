@@ -1,6 +1,6 @@
 ---
 description: Interview front door with a caller-supplied preset.
-argument-hint: "preset: <name>"
+argument-hint: "preset: <name> [pacing: one|frontier]"
 ---
 
 # /interview
@@ -8,8 +8,8 @@ argument-hint: "preset: <name>"
 Alias of the `interview` front door (`adapters/claude-code/skills/interview/SKILL.md`), invoked
 with a caller-supplied preset.
 
-Invoke the `interview` skill, passing the `preset: <name>` argument through
-unchanged. The front door resolves it to the literal address
+Invoke the `interview` skill, passing the `preset: <name>` argument (and a
+`pacing:` argument, if given) through unchanged. The front door resolves it to the literal address
 `${CLAUDE_PLUGIN_ROOT}/presets/<name>.md` — bare name, `.md` extension, no
 `core/` prefix.
 
